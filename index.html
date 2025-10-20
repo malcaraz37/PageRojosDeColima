@@ -482,44 +482,77 @@
       window.scrollTo({ top: y, behavior: 'smooth' });
     }
 
-    function buscarViajes() {
-      const origen = origenEl.value;
-      const destino = destinoEl.value;
-      const fecha = fechaEl.value;
-      const numPasajeros = parseInt(pasajerosEl.value);
+function mostrarError(titulo, mensaje, emoji = "❌") {
+  const modalTitle = document.getElementById("errorModalTitle");
+  const modalBody = document.getElementById("errorModalBody");
 
-      if (!origen || !destino || !fecha || !numPasajeros) {
-        alert("Por favor completa todos los campos.");
-        return;
-      }
-      if (origen === destino) {
-        alert("Origen y destino no pueden ser iguales.");
-        return;
-      }
+  modalTitle.innerHTML = `${emoji} ${titulo}`;
+  modalBody.innerHTML = mensaje;
 
-      const viajes = [
-        { hora: "08:00 AM", precio: 32 },
-        { hora: "04:00 PM", precio: 45 }
-      ];
+  const errorModal = new bootstrap.Modal(document.getElementById("errorModal"));
+  errorModal.show();
+}
 
-      const resultados = document.getElementById("resultados");
-      resultados.innerHTML = `
-        <h4 class="fw-bold mt-4 text-center">Resultados para ${origen} → ${destino} (${fecha})</h4>
-        ${viajes.map(v => `
-          <div class="viaje-opcion my-2 p-3 border rounded shadow-sm bg-white">
-            <div class="row align-items-center">
-              <div class="col-md-3"><h5>${origen} → ${destino}</h5></div>
-              <div class="col-md-3"><i class="bi bi-clock"></i> ${v.hora}</div>
-              <div class="col-md-3 text-danger fw-bold">$${v.precio}</div>
-              <div class="col-md-3 text-end">
-                <button class="btn btn-rojo btn-sm" onclick="reservarMultiple('${origen}','${destino}','${fecha}','${v.hora}',${v.precio},${numPasajeros})">Seleccionar</button>
-              </div>
-            </div>
+function buscarViajes() {
+  const origen = document.getElementById("origen").value;
+  const destino = document.getElementById("destino").value;
+  const fecha = document.getElementById("fecha").value;
+  const pasajeros = parseInt(document.getElementById("pasajeros").value);
+
+  const hoy = new Date().toISOString().split("T")[0];
+
+  // Validaciones con modal
+  if (!origen) {
+    mostrarError("Origen faltante", "Por favor selecciona un origen de viaje.", "🛫");
+    return;
+  }
+  if (!destino) {
+    mostrarError("Destino faltante", "Por favor selecciona un destino de viaje.", "🛬");
+    return;
+  }
+  if (origen === destino) {
+    mostrarError("Origen y destino iguales", "El origen y destino no pueden ser iguales.", "⚠️");
+    return;
+  }
+  if (!fecha) {
+    mostrarError("Fecha faltante", "Por favor selecciona una fecha de viaje.", "📅");
+    return;
+  }
+  if (fecha < hoy) {
+    mostrarError("Fecha inválida", "La fecha de viaje no puede ser anterior a hoy.", "⛔");
+    return;
+  }
+  if (!pasajeros || pasajeros <= 0) {
+    mostrarError("Pasajeros inválidos", "Selecciona al menos un pasajero.", "👥");
+    return;
+  }
+
+  // Generar resultados
+  const viajes = [
+    { hora: "08:00 AM", precio: 32 },
+    { hora: "04:00 PM", precio: 45 }
+  ];
+
+  const resultados = document.getElementById("resultados");
+  resultados.innerHTML = `
+    <h4 class="fw-bold mt-4 text-center">Resultados para ${origen} → ${destino} (${fecha})</h4>
+    ${viajes.map(v => `
+      <div class="viaje-opcion my-2 p-3 border rounded shadow-sm bg-white">
+        <div class="row align-items-center">
+          <div class="col-md-3"><h5>${origen} → ${destino}</h5></div>
+          <div class="col-md-3"><i class="bi bi-clock"></i> ${v.hora}</div>
+          <div class="col-md-3 text-danger fw-bold">$${v.precio}</div>
+          <div class="col-md-3 text-end">
+            <button class="btn btn-rojo btn-sm" onclick="reservarMultiple('${origen}','${destino}','${fecha}','${v.hora}',${v.precio},${pasajeros})">Seleccionar</button>
           </div>
-        `).join('')}
-      `;
-    }
+        </div>
+      </div>
+    `).join('')}
+  `;
 
+  // Scroll a resultados
+  resultados.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
     function reservarMultiple(origen, destino, fecha, hora, precio, cantidad) {
       const ids = [];
@@ -541,6 +574,25 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   </script>
-</body>
 
+  <!-- Modal de validación -->
+<div class="modal fade" id="errorModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-danger">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="errorModalTitle">❌ Error</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="errorModalBody">
+        Mensaje de error
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+</body>
 </html>
